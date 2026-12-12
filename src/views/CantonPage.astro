@@ -1,0 +1,157 @@
+---
+import BaseLayout from "../components/layout/BaseLayout.astro";
+import RichText from "../components/layout/RichText.astro";
+import { BWO_AUTHORITIES, CANTON_CUSTOMS } from "../domain/customs/cantonCustoms";
+import { cantonHolidayDates } from "../domain/holidays/cantonHolidayDates";
+import type { Canton } from "../domain/holidays/types";
+import { planTermination } from "../domain/termination/planTermination";
+import { formatDate } from "../i18n/formatDate";
+import { getMessages } from "../i18n/getMessages";
+import { getPageTexts } from "../i18n/getPageTexts";
+import type { Locale } from "../i18n/locales";
+import { localizePath } from "../i18n/localizePath";
+import { describeRule } from "../lib/describeRule";
+import { MIN_NOTICE_MONTHS } from "../lib/plannerState";
+import { swissDate } from "../lib/swissDate";
+
+type Props = {
+  locale: Locale;
+  canton: Canton;
+};
+
+const { locale, canton } = Astro.props;
+const messages = getMessages(locale);
+const { cantons: texts, layout } = getPageTexts(locale);
+const custom = CANTON_CUSTOMS[canton.code];
+const today = swissDate(new Date());
+const year = Number(today.slice(0, 4));
+const holidays = cantonHolidayDates(canton, year, year + 3);
+const isSplit = custom.options.length > 1;
+const plannerUrl = (area: string): string => {
+  const params = new URLSearchParams({ kanton: canton.slug, quelle: "ortsueblich" });
+  if (area !== custom.options[0].id) params.set("gebiet", area);
+  return localizePath(locale, `/?${params.toString()}`);
+};
+const areas = custom.options.map((option) => {
+  const rule = option.rule;
+  const plan =
+    rule.kind === "none" || rule.kind === "askLocally"
+      ? undefined
+      : planTermination({ rule, noticeMonths: MIN_NOTICE_MONTHS, today, holidays });
+  return {
+    id: option.id,
+    name: messages.areas[`${canton.code}/${option.id}`] ?? "",
+    description: describeRule(messages, rule),
+    options: plan?.options ?? [],
+  };
+});
+const endText = (date: Parameters<typeof formatDate>[1], noon: boolean): string =>
+  noon ? [formatDate(messages, date, "full"), messages.result.noon].join(", ") : formatDate(messages, date, "full");
+---
+
+<BaseLayout locale={locale} title={texts.cantonTitle(canton.code)} description={texts.cantonMeta(canton.code)}>
+  <nav aria-label={texts.breadcrumbLabel} class="mb-4 text-sm text-muted">
+    <a href={localizePath(locale, "/kuendigungstermine/")} class="hover:text-ink hover:underline">
+      {layout.nav.cantons}
+    </a>
+  </nav>
+
+  <h1 class="font-display text-5xl leading-[1.02] font-bold text-balance sm:text-6xl">
+    {texts.cantonTitle(canton.code)}
+  </h1>
+  <p class="mt-6 max-w-prose text-lg text-muted">
+    <RichText
+      text={texts.cantonIntro}
+      values={{ planner: plannerUrl(custom.options[0].id) }}
+      linkClass="text-ink underline underline-offset-4 hover:bg-post"
+    />
+  </p>
+
+  <section aria-labelledby="custom-heading" class="mt-12">
+    <h2 id="custom-heading" class="font-display text-3xl font-bold sm:text-4xl">
+      {texts.customTitle}
+    </h2>
+    <ul class="mt-4 grid gap-3">
+      {areas.map((area) => (
+        <li class="rounded-2xl bg-sheet p-5 ring-1 ring-line">
+          <p class="text-lg">{isSplit ? texts.areaDates(area.name, area.description) : area.description}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 max-w-prose rounded-lg bg-post-soft px-4 py-3">
+      <RichText
+        text={texts.checkLocally}
+        values={{ authorities: BWO_AUTHORITIES.url }}
+        linkClass="underline underline-offset-4"
+      />
+    </p>
+  </section>
+
+  <section aria-labelledby="upcoming-heading" class="mt-12">
+    <h2 id="upcoming-heading" class="font-display text-3xl font-bold sm:text-4xl">
+      {texts.upcomingTitle(MIN_NOTICE_MONTHS)}
+    </h2>
+    <p class="mt-1 max-w-prose text-muted">{texts.upcomingIntro(formatDate(messages, today, "full"))}</p>
+    {areas.map((area) => (
+      <div class="mt-8">
+        {isSplit && <h3 class="font-display text-2xl font-bold">{area.name}</h3>}
+        {area.options.length === 0 ? (
+          <p class="mt-3 max-w-prose text-muted">{texts.noUpcoming}</p>
+        ) : (
+          <table class="mt-3 w-full text-left tabular">
+            <caption class="sr-only">
+              {isSplit
+                ? `${texts.upcomingTitle(MIN_NOTICE_MONTHS)}: ${area.name}`
+                : texts.upcomingTitle(MIN_NOTICE_MONTHS)}
+            </caption>
+            <thead class="text-sm text-muted">
+              <tr class="border-b border-line">
+                <th scope="col" class="py-2 pr-4 font-semibold">
+                  {messages.result.tableEnd}
+                </th>
+                <th scope="col" class="py-2 pr-4 font-semibold">
+                  {messages.result.tableReceive}
+                </th>
+                <th scope="col" class="py-2 font-semibold">
+                  {messages.result.tablePost}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {area.options.map((option) => (
+                <tr class="border-b border-line">
+                  <th scope="row" class="py-3 pr-4 font-semibold">
+                    {endText(option.date, option.noon)}
+                  </th>
+                  <td class="py-3 pr-4">{formatDate(messages, option.receiveBy, "medium")}</td>
+                  <td class="py-3">{formatDate(messages, option.postBy, "medium")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <a
+          href={plannerUrl(area.id)}
+          class="mt-5 inline-flex h-12 items-center rounded-lg bg-ink px-5 font-semibold text-sheet transition-colors hover:bg-ink/85"
+        >
+          {texts.ctaButton}
+        </a>
+      </div>
+    ))}
+  </section>
+
+  <section aria-labelledby="sources-heading" class="mt-16">
+    <h2 id="sources-heading" class="font-display text-2xl font-bold">
+      {texts.sourcesTitle}
+    </h2>
+    <ul class="mt-3 list-disc pl-5 text-muted marker:text-muted">
+      {[...custom.sources, BWO_AUTHORITIES].map((source) => (
+        <li class="mt-1">
+          <a href={source.url} rel="noopener" class="underline underline-offset-4 hover:text-ink">
+            {source.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

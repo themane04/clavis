@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+
+import { cantonPaths } from "../../i18n/staticPaths";
+import CantonPage from "../../views/CantonPage.astro";
+
+export const getStaticPaths = (() => cantonPaths(["de"])) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { locale, canton } = Astro.props;
+---
+
+<CantonPage locale={locale} canton={canton} />

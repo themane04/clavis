@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+  --font-display: var(--font-sofia-condensed), "Arial Narrow", sans-serif;
+
+  /* Surfaces and text */
+  --color-paper: #f4f5f7;
+  --color-sheet: #ffffff;
+  --color-ink: #12171e;
+  --color-muted: #525a64;
+  --color-line: #dde1e6;
+  --color-weekend: #e4e7eb;
+
+  /* Meaning: yellow is always the post, red always the deadline, green always moving out */
+  --color-post: #ffcc1a;
+  --color-post-soft: #fff3c4;
+  --color-deadline: #b42318;
+  --color-deadline-soft: #fde7e4;
+  --color-moveout: #1d7a4a;
+  --color-moveout-soft: #e1f2e8;
+
+  --color-focus: #12171e;
+}
+
+@layer base {
+  html {
+    @apply bg-paper font-sans text-ink antialiased;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh text-[1.0625rem] leading-relaxed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  ::selection {
+    @apply bg-post;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Printing is only for the letter: everything else carries print:hidden, the page itself loses its chrome. */
+  @page {
+    size: A4;
+    margin: 20mm 20mm 20mm 25mm;
+  }
+
+  @media print {
+    html,
+    body {
+      @apply bg-sheet;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
