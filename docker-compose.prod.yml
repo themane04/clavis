@@ -1,0 +1,14 @@
+# Production on the server (clavis.vekon.studio): the host's nginx proxies to this port and handles HTTPS.
+# Deployed by sites-deploy on the server after a green CI run on main.
+name: clavis
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        SITE_URL: https://clavis.vekon.studio
+    container_name: clavis-web
+    ports:
+      - "127.0.0.1:3339:8080"
+    restart: unless-stopped
