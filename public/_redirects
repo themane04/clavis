@@ -1,7 +1,0 @@
-# The Netlify address moves to the real one, path and query kept, so links, bookmarks and printouts show clavis.vekon.studio.
-https://clavis-planner.netlify.app/*  https://clavis.vekon.studio/:splat  301!
-
-# Not-found pages in the visitor's language. Only used when no file matches the path.
-/fr/*  /fr/404/  404
-/it/*  /it/404/  404
-/rm/*  /rm/404/  404
