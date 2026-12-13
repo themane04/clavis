@@ -57,7 +57,7 @@ export const LetterSheet = ({ texts, fields, end, today, placeholder }: Props): 
   return (
     <article
       id="letter-sheet"
-      className="mx-auto max-w-[210mm] bg-sheet p-6 text-[0.9375rem] leading-normal shadow-sm ring-1 ring-line sm:p-12 print:max-w-none print:p-0 print:text-[11pt] print:shadow-none print:ring-0"
+      className="mx-auto max-w-[210mm] bg-sheet p-6 text-[0.9375rem] leading-normal shadow-sm ring-1 ring-line sm:p-12 print:max-w-none print:pt-[20mm] print:pr-[20mm] print:pb-[20mm] print:pl-[25mm] print:text-[11pt] print:shadow-none print:ring-0"
     >
       <p>
         {signers.map((signer) => (

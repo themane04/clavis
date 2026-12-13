@@ -50,10 +50,14 @@
     }
   }
 
-  /* Printing is only for the letter: everything else carries print:hidden, the page itself loses its chrome. */
+  /*
+   * Printing is only for the letter: everything else carries print:hidden, the page itself loses its chrome.
+   * No page margin, so the browser has no room for its own header and footer (date, title, address, page number);
+   * the letter's margins are padding on the sheet instead.
+   */
   @page {
     size: A4;
-    margin: 20mm 20mm 20mm 25mm;
+    margin: 0;
   }
 
   @media print {

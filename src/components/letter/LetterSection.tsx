@@ -36,6 +36,24 @@ const EMPTY: LetterFields = {
 type TextField = Exclude<keyof LetterFields, "tenants">;
 
 /**
+ * Opens the print window. The page title is swapped for the duration, because browsers name the saved PDF after it
+ * and print it in their header; the letter's own name fits both better than the planner's title.
+ * @param title - Title while printing, e.g. "kuendigung-2027-03-31".
+ */
+const printLetter = (title: string): void => {
+  const pageTitle = document.title;
+  document.title = title;
+  globalThis.addEventListener(
+    "afterprint",
+    () => {
+      document.title = pageTitle;
+    },
+    { once: true },
+  );
+  globalThis.print();
+};
+
+/**
  * The termination letter: a short form and a live preview to print or save as PDF. What the user types stays in
  * this component; it is never written to the URL or sent anywhere.
  * @param props - Texts, site language, the possible end dates and today.
@@ -229,7 +247,7 @@ export const LetterSection = ({ messages, locale, options, today }: Props): Reac
               type="button"
               className={BUTTON_PRIMARY}
               onClick={() => {
-                globalThis.print();
+                printLetter(`${messages.result.fileName}-${end.date}`);
               }}
             >
               <IconPrint aria-hidden="true" className="size-5" />

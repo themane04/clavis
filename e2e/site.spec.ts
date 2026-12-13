@@ -98,6 +98,13 @@ test.describe("the planner", () => {
     await page.getByLabel("Sprache des Briefs").selectOption("fr");
     await expect(letter).toContainText("Par la présente, nous résilions le bail");
     expect(page.url()).not.toContain("Muster");
+    await page.evaluate(() => {
+      globalThis.print = () => {
+        document.body.dataset.printedAs = document.title;
+      };
+    });
+    await page.getByRole("button", { name: "Drucken oder als PDF sichern" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-printed-as", "kuendigung-2027-03-31");
   });
 });
 
