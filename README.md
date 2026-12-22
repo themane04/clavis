@@ -21,7 +21,7 @@ The site is available in all four national languages: German, French, Italian an
 
 ## Data
 
-Cantons rarely publish their customary termination dates. Clavis takes them from the Comparis overview (2021) and, for Vaud, from the Règles et usages locatifs du Canton de Vaud. Several cantons differ by municipality; those are modeled as areas, and where no reliable source lists the dates (Lugano and surroundings) the planner points to the local conciliation authority instead of guessing. Every page says to check the lease first and to confirm with the conciliation authority.
+Cantons rarely publish their customary termination dates. Clavis takes them from the Comparis overview (2021) and, for Vaud, from the Règles et usages locatifs du Canton de Vaud. Several cantons differ by municipality; those are modeled as areas, and where only one source names the dates (Lugano and surroundings) the site names them with that source and points to the local conciliation authority instead of calculating a deadline. Every page says to check the lease first and to confirm with the conciliation authority.
 
 Sources and the date of the last check are listed on the site's methodology page and in [`src/domain/customs/cantonCustoms.ts`](src/domain/customs/cantonCustoms.ts).
 

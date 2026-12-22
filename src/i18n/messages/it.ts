@@ -109,8 +109,7 @@ export const it: Messages = {
   dates: {
     months: MONTHS,
     weekdays: WEEKDAYS,
-    medium: (parts) =>
-      `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""} ${dayOf(parts.day)} ${MONTHS[parts.month - 1] ?? ""}`,
+    medium: (parts) => `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""} ${full(parts)}`,
     long: (parts) => `${WEEKDAYS[parts.weekday - 1] ?? ""} ${full(parts)}`,
     full,
   },
@@ -141,14 +140,14 @@ export const it: Messages = {
     monthEndsExceptDecember: "Ogni fine mese, tranne dicembre",
     firstOfMonths: (months) => `${list(months.map(firstOf))}, alle ore 12`,
     none: "Nessuna scadenza d’uso locale: fine di ogni periodo di tre mesi dall’inizio della locazione",
-    askLocally: "Scadenze proprie che nessuna fonte elenca in modo affidabile",
+    askLocally: "29 marzo e 29 settembre secondo Comparis, senza conferma da una seconda fonte",
   },
   presets: {
     quartale: "Fine marzo, giugno e settembre",
     maerzSeptember: "Fine marzo e settembre",
     ohneDezember: "Ogni fine mese, tranne dicembre",
     monatsende: "Ogni fine mese",
-    waadt: "1º aprile, 1º luglio e 1º ottobre, alle ore 12",
+    waadt: "1º aprile, luglio e ottobre, ore 12",
     eigene: "Scegli altri mesi",
   },
   form: {
@@ -171,7 +170,7 @@ export const it: Messages = {
       "Le scadenze variano in parte da comune a comune. Verificale presso l’autorità di conciliazione prima di dare la disdetta.",
     leaseStart: "Inizio della locazione",
     leaseStartHint:
-      "Senza scadenze d’uso locale, la locazione termina alla fine di ogni periodo di tre mesi, contato dall’inizio della locazione.",
+      "Senza scadenze d’uso locale, la locazione termina alla fine di ogni periodo di tre mesi, contato dall’inizio della locazione. Se è iniziata a metà mese, chiedi all’autorità di conciliazione.",
     month: "Mese",
     year: "Anno",
     choose: "Scegli",
@@ -185,7 +184,10 @@ export const it: Messages = {
       `La tua disdetta deve pervenire al locatore entro ${receiveBy}. Inviala per raccomandata al più tardi ${postBy}.`,
     handOver: (receiveBy) =>
       `Per la posta è troppo tardi. Consegna la disdetta di persona entro ${receiveBy} e fatti confermare la ricezione con data e firma su una copia.`,
-    daysLeft: (days) => (days === 1 ? "ancora 1 giorno" : `ancora ${String(days)} giorni`),
+    daysLeft: (days, status) => {
+      const count = days === 1 ? "1 giorno" : `${String(days)} giorni`;
+      return `ancora ${count} per ${status === "post" ? "inviarla" : "consegnarla"}`;
+    },
     today: "oggi",
     missed: (end, receiveBy) =>
       `La fine della locazione al ${end} non è più possibile: la disdetta sarebbe dovuta arrivare entro il ${receiveBy}.`,
@@ -204,7 +206,9 @@ export const it: Messages = {
     fileName: "disdetta",
     askLocallyTitle: "Chiedi all’autorità di conciliazione",
     askLocallyText:
-      'Qui valgono scadenze d’uso locale proprie che nessuna fonte elenca in modo affidabile. L’autorità di conciliazione in materia di locazione del tuo comune te le indica gratuitamente. Gli indirizzi si trovano nella [lista dell’Ufficio federale delle abitazioni]({authorities}). Se le scadenze sono nel tuo contratto, scegli sopra "Nel contratto di locazione".',
+      'Per questa zona Comparis indica il 29 marzo e il 29 settembre. Nessuna seconda fonte lo conferma, perciò qui Clavis non calcola alcun termine. L’autorità di conciliazione in materia di locazione del tuo comune ti indica le scadenze gratuitamente. Gli indirizzi si trovano nella [lista dell’Ufficio federale delle abitazioni]({authorities}). Se le scadenze sono nel tuo contratto, scegli sopra "Nel contratto di locazione".',
+    needsCanton: "Scegli prima il cantone del tuo appartamento, poi Clavis calcola.",
+    needsArea: "Scegli la tua zona, poi Clavis calcola le scadenze.",
     needsLeaseStart: "Scegli il mese e l’anno d’inizio della tua locazione, e Clavis calcola le scadenze possibili.",
     noMonths: "Scegli almeno un mese.",
     nothingFound: "Nei prossimi tre anni non c’è nessuna scadenza adatta. Verifica i tuoi dati.",
@@ -223,6 +227,7 @@ export const it: Messages = {
     tenants: "Inquilini secondo il contratto",
     tenantName: (index) => `Nome, persona ${String(index)}`,
     addTenant: "Aggiungi una persona",
+    tooMany: "Più di sei persone non ci stanno su una pagina. Aggiungete gli altri nomi a mano e firmate tutti.",
     removeTenant: (name) => `Rimuovi ${name}`,
     street: "Via e numero dell’appartamento",
     postcodeCity: "NPA e località",
@@ -286,7 +291,7 @@ export const itPages: PageTexts = {
       {
         question: "Posso disdire per e-mail?",
         answer:
-          "No. La disdetta deve essere scritta e firmata a mano. E-mail, SMS o fax non sono validi. Stampa la lettera, firmala e inviala per raccomandata.",
+          "No. La disdetta deve essere scritta e firmata a mano. E-mail, SMS o fax non sono validi. Stampa la lettera, firmala e inviala per raccomandata. Solo una firma elettronica qualificata è equiparata alla firma autografa (art. 14 CO).",
       },
       {
         question: "Chi deve firmare?",
@@ -328,8 +333,10 @@ export const itPages: PageTexts = {
     upcomingTitle: (months) => `Le prossime scadenze con ${String(months)} mesi di preavviso`,
     upcomingIntro: (date) =>
       `Stato al ${date}, con i giorni festivi del cantone. La disdetta deve essere arrivata entro il giorno indicato.`,
+    askLocally:
+      "Qui valgono scadenze proprie. Comparis indica il 29 marzo e il 29 settembre, senza conferma da una seconda fonte. Chiedi all’autorità di conciliazione prima di dare la disdetta.",
     noUpcoming:
-      "Qui non ci sono scadenze fisse. Senza scadenze d’uso locale, la locazione termina alla fine di ogni periodo di tre mesi dal suo inizio. Dove i comuni hanno scadenze proprie, te le indica l’autorità di conciliazione.",
+      "Qui non ci sono scadenze fisse. Senza scadenze d’uso locale, la locazione termina alla fine di ogni periodo di tre mesi dal suo inizio.",
     ctaButton: "Calcola con i miei dati",
     sourcesTitle: "Fonti",
   },
@@ -388,11 +395,11 @@ export const itPages: PageTexts = {
       { kind: "h2", text: "Cosa resta nel browser" },
       {
         kind: "p",
-        text: "Cantone, scadenze e termine figurano solo nell’indirizzo della pagina, così puoi salvare o condividere il tuo risultato come link. Clavis calcola nel tuo browser e non invia nulla a un server.",
+        text: "Cantone, scadenze e termine figurano solo nell’indirizzo della pagina, così puoi salvare o condividere il tuo risultato come link. Clavis calcola nel tuo browser. Se apri un link di questo tipo o ricarichi la pagina, il server vede l’indirizzo completo, come per ogni sito web.",
       },
       {
         kind: "p",
-        text: "Ciò che inserisci per la lettera di disdetta, cioè nomi e indirizzi, resta solo nella memoria del tuo browser. Non figura nell’indirizzo della pagina, non viene salvato e scompare non appena chiudi la pagina.",
+        text: "Ciò che inserisci per la lettera di disdetta, cioè nomi e indirizzi, resta solo nella memoria del tuo browser. Non figura nell’indirizzo della pagina, non viene salvato e scompare non appena chiudi la pagina. Se cambi lingua a metà lettera, il tuo browser passa i dati alla nuova pagina e li cancella subito.",
       },
       {
         kind: "p",

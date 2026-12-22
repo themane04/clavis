@@ -35,6 +35,14 @@ describe("createIcs", () => {
     expect(tricky.replaceAll("\r\n ", "")).toContain(String.raw`(A\;B\, C\\D)`);
   });
 
+  it("reminds at 9 in the morning, some days before", () => {
+    const reminded = createIcs([{ ...EVENTS[1], reminderDays: 3 } as IcsEvent], new Date(0));
+    expect(reminded).toContain(
+      "BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Mietende\r\nTRIGGER:-P2DT15H\r\nEND:VALARM",
+    );
+    expect(ics).not.toContain("VALARM");
+  });
+
   it("folds lines at 75 octets", () => {
     expect(ics).toContain("\\n");
     for (const line of lines) {

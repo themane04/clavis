@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { CANTON_CUSTOMS } from "../../domain/customs/cantonCustoms";
 import { CANTONS } from "../../domain/holidays/cantons";
@@ -10,6 +10,7 @@ import { describeRule } from "../../lib/describeRule";
 import {
   MAX_NOTICE_MONTHS,
   MIN_NOTICE_MONTHS,
+  onlyArea,
   type DateSource,
   type PlannerState,
   type YearMonth,
@@ -29,7 +30,7 @@ const MONTHS: readonly Month[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 /** A radio choice drawn as a card with a title and a hint. */
 const CHOICE =
-  "block h-full cursor-pointer rounded-xl border border-line bg-sheet p-4 transition-colors hover:border-ink has-checked:border-ink has-checked:bg-paper has-focus-visible:outline-2 has-focus-visible:outline-focus";
+  "block h-full cursor-pointer rounded-xl border border-line bg-sheet p-4 transition-colors hover:border-ink has-checked:border-ink has-checked:bg-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus";
 
 /**
  * A select with the chevron the native control hides.
@@ -75,21 +76,23 @@ const Select = (props: {
  */
 export const PlannerForm = ({ messages, state, leaseYears, onChange }: Props): ReactElement => {
   const texts = messages.form;
-  const custom = CANTON_CUSTOMS[state.canton];
-  const area = custom.options.find((option) => option.id === state.area) ?? custom.options[0];
-  const [leaseYear, leaseMonth] = state.leaseStart?.split("-") ?? [];
+  const areas = state.canton === undefined ? [] : CANTON_CUSTOMS[state.canton].options;
+  const area = areas.find((option) => option.id === state.area);
+  // One half of the lease start stays here until the other one is picked too
+  const [half, setHalf] = useState({ year: "", month: "" });
+  const [savedYear, savedMonth] = state.leaseStart?.split("-") ?? [];
+  const leaseYear = savedYear ?? half.year;
+  const leaseMonth = savedMonth === undefined ? half.month : String(Number(savedMonth));
 
   /**
    * Sets the start of the lease once both month and year are chosen.
    * @param year - Year as text, or empty.
    * @param month - Month as text, or empty.
    */
-  const setLeaseStart = (year: string | undefined, month: string | undefined): void => {
+  const setLeaseStart = (year: string, month: string): void => {
+    setHalf({ year, month });
     onChange({
-      leaseStart:
-        year === undefined || year === "" || month === undefined || month === ""
-          ? undefined
-          : (`${year}-${month.padStart(2, "0")}` as YearMonth),
+      leaseStart: year === "" || month === "" ? undefined : (`${year}-${month.padStart(2, "0")}` as YearMonth),
     });
   };
 
@@ -107,12 +110,15 @@ export const PlannerForm = ({ messages, state, leaseYears, onChange }: Props): R
           </label>
           <Select
             id="canton"
-            value={state.canton}
+            value={state.canton ?? ""}
             onChange={(value) => {
-              const code = value as CantonCode;
-              onChange({ canton: code, area: CANTON_CUSTOMS[code].options[0].id, leaseStart: undefined });
+              const canton = value === "" ? undefined : (value as CantonCode);
+              onChange({ canton, area: onlyArea(canton) });
             }}
-            options={CANTONS.map((canton) => ({ value: canton.code, label: messages.cantons[canton.code] }))}
+            options={[
+              ...(state.canton === undefined ? [{ value: "", label: texts.choose }] : []),
+              ...CANTONS.map((canton) => ({ value: canton.code, label: messages.cantons[canton.code] })),
+            ]}
           />
         </div>
 
@@ -205,7 +211,7 @@ export const PlannerForm = ({ messages, state, leaseYears, onChange }: Props): R
                 {MONTHS.map((month) => (
                   <label
                     key={month}
-                    className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-sheet px-2 text-sm font-semibold transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-sheet has-focus-visible:outline-2 has-focus-visible:outline-focus"
+                    className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-sheet px-2 text-sm font-semibold transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-sheet has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
                   >
                     <input
                       type="checkbox"
@@ -228,31 +234,40 @@ export const PlannerForm = ({ messages, state, leaseYears, onChange }: Props): R
         </div>
       )}
 
-      {state.source === "ortsueblich" && (
+      {state.source === "ortsueblich" && state.canton !== undefined && (
         <div className="grid gap-6 sm:grid-cols-2">
-          {custom.options.length > 1 && (
+          {areas.length > 1 && (
             <div>
               <label htmlFor="area" className={LABEL}>
                 {texts.area}
               </label>
               <Select
                 id="area"
-                value={area.id}
+                value={area?.id ?? ""}
                 onChange={(value) => {
-                  onChange({ area: value, leaseStart: undefined });
+                  onChange({ area: value === "" ? undefined : value });
                 }}
-                options={custom.options.map((option) => ({
-                  value: option.id,
-                  label: messages.areas[`${state.canton}/${option.id}`] ?? option.id,
-                }))}
+                options={[
+                  ...(area === undefined ? [{ value: "", label: texts.choose }] : []),
+                  ...areas.map((option) => ({
+                    value: option.id,
+                    label: messages.areas[`${state.canton ?? ""}/${option.id}`] ?? option.id,
+                  })),
+                ]}
               />
             </div>
           )}
-          <div className="rounded-xl bg-paper p-4 sm:col-span-2">
-            <p className="font-semibold">{texts.customIs(describeRule(messages, area.rule))}</p>
-            <p className="mt-1 text-sm text-muted">{texts.customCheck}</p>
-          </div>
-          {area.rule.kind === "none" && leaseYears.length > 0 && (
+          {area !== undefined && (
+            <div className="rounded-xl bg-paper p-4 sm:col-span-2">
+              <p className="font-semibold">
+                {area.rule.kind === "none"
+                  ? describeRule(messages, area.rule)
+                  : texts.customIs(describeRule(messages, area.rule))}
+              </p>
+              <p className="mt-1 text-sm text-muted">{texts.customCheck}</p>
+            </div>
+          )}
+          {area?.rule.kind === "none" && leaseYears.length > 0 && (
             <fieldset className="sm:col-span-2">
               <legend className={LABEL}>{texts.leaseStart}</legend>
               <p id="lease-start-hint" className="-mt-1 mb-2 text-sm text-muted">
@@ -266,9 +281,9 @@ export const PlannerForm = ({ messages, state, leaseYears, onChange }: Props): R
                   <Select
                     id="lease-month"
                     describedBy="lease-start-hint"
-                    value={leaseMonth === undefined ? "" : String(Number(leaseMonth))}
+                    value={leaseMonth}
                     onChange={(value) => {
-                      setLeaseStart(leaseYear ?? String(leaseYears[0]), value);
+                      setLeaseStart(leaseYear, value);
                     }}
                     options={[
                       { value: "", label: texts.month },
@@ -285,9 +300,9 @@ export const PlannerForm = ({ messages, state, leaseYears, onChange }: Props): R
                   </label>
                   <Select
                     id="lease-year"
-                    value={leaseYear ?? ""}
+                    value={leaseYear}
                     onChange={(value) => {
-                      setLeaseStart(value, leaseMonth ?? "1");
+                      setLeaseStart(value, leaseMonth);
                     }}
                     options={[
                       { value: "", label: texts.year },

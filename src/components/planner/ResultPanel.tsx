@@ -6,6 +6,7 @@ import { BWO_AUTHORITIES } from "../../domain/customs/cantonCustoms";
 import { createIcs, type IcsEvent } from "../../domain/ics/createIcs";
 import type { TerminationOption, TerminationPlan } from "../../domain/termination/types";
 import { formatDate } from "../../i18n/formatDate";
+import { formatEnd } from "../../i18n/formatEnd";
 import type { Messages } from "../../i18n/types";
 import { downloadFile } from "../../lib/downloadFile";
 import { parseLinks } from "../../lib/parseLinks";
@@ -27,17 +28,6 @@ type Props = {
 };
 
 /**
- * The end date as people say it, with "12 Uhr" for Vaud.
- * @param messages - Texts of the language.
- * @param option - The option.
- * @returns The formatted end date.
- */
-const endText = (messages: Messages, option: TerminationOption): string =>
-  option.noon
-    ? [formatDate(messages, option.date, "full"), messages.result.noon].join(", ")
-    : formatDate(messages, option.date, "full");
-
-/**
  * The calendar entries for one option: posting (if still possible), arrival and moving out.
  * @param messages - Texts of the language.
  * @param option - The chosen option.
@@ -46,13 +36,13 @@ const endText = (messages: Messages, option: TerminationOption): string =>
 const calendarEvents = (messages: Messages, option: TerminationOption): IcsEvent[] => {
   const description = messages.ics.description
     .replace("{receiveBy}", formatDate(messages, option.receiveBy, "long"))
-    .replace("{end}", endText(messages, option));
+    .replace("{end}", formatEnd(messages, option));
   const events: IcsEvent[] = [
-    { id: "receive", date: option.receiveBy, summary: messages.ics.receive, description },
-    { id: "end", date: option.date, summary: messages.ics.end, description },
+    { id: "receive", date: option.receiveBy, summary: messages.ics.receive, description, reminderDays: 1 },
+    { id: "end", date: option.date, summary: messages.ics.end, description, reminderDays: 14 },
   ];
   if (option.status === "post") {
-    events.unshift({ id: "post", date: option.postBy, summary: messages.ics.post, description });
+    events.unshift({ id: "post", date: option.postBy, summary: messages.ics.post, description, reminderDays: 3 });
   }
   return events;
 };
@@ -109,10 +99,17 @@ export const ResultPanel = ({ messages, today, resolved, plan, noticeMonths, can
     );
   }
   if (resolved.kind !== "rule" || plan === undefined) {
+    const missing = {
+      rule: texts.needsCanton,
+      needsCanton: texts.needsCanton,
+      needsArea: texts.needsArea,
+      needsLeaseStart: texts.needsLeaseStart,
+      noMonths: texts.noMonths,
+    } as const;
     return (
       <>
         {heading}
-        <p className="text-lg text-muted">{resolved.kind === "noMonths" ? texts.noMonths : texts.needsLeaseStart}</p>
+        <p className="rounded-2xl bg-sheet p-5 text-lg ring-1 ring-line sm:p-6">{missing[resolved.kind]}</p>
       </>
     );
   }
@@ -134,7 +131,7 @@ export const ResultPanel = ({ messages, today, resolved, plan, noticeMonths, can
       <div className="rounded-2xl bg-sheet p-5 shadow-sm ring-1 ring-line sm:p-8">
         <p className="text-lg text-muted">{texts.earliest}</p>
         <p className="font-display text-5xl leading-none font-bold text-balance sm:text-6xl">
-          {endText(messages, first)}
+          {formatEnd(messages, first)}
         </p>
 
         <p className="mt-5 max-w-prose text-lg">
@@ -144,12 +141,12 @@ export const ResultPanel = ({ messages, today, resolved, plan, noticeMonths, can
           <span
             className={`inline-block rounded-md px-2 py-0.5 text-base font-semibold whitespace-nowrap ${first.status === "post" ? "bg-post-soft" : "bg-deadline-soft text-deadline"}`}
           >
-            {daysLeft === 0 ? texts.today : texts.daysLeft(daysLeft)}
+            {daysLeft === 0 ? texts.today : texts.daysLeft(daysLeft, first.status)}
           </span>
         </p>
         {plan.missed !== undefined && (
           <p className="mt-2 max-w-prose text-muted">
-            {texts.missed(endText(messages, plan.missed), formatDate(messages, plan.missed.receiveBy, "full"))}
+            {texts.missed(formatEnd(messages, plan.missed), formatDate(messages, plan.missed.receiveBy, "full"))}
           </p>
         )}
 
@@ -182,7 +179,7 @@ export const ResultPanel = ({ messages, today, resolved, plan, noticeMonths, can
       {more.length > 0 && (
         <div className="mt-10">
           <h3 className="font-display text-2xl font-bold sm:text-3xl">{texts.moreTitle}</h3>
-          <table className="mt-4 w-full text-left tabular">
+          <table className="mt-4 w-full text-left tabular max-sm:text-sm">
             <caption className="sr-only">{texts.tableCaption}</caption>
             <thead className="text-sm text-muted">
               <tr className="border-b border-line">
@@ -201,7 +198,7 @@ export const ResultPanel = ({ messages, today, resolved, plan, noticeMonths, can
               {more.map((option) => (
                 <tr key={option.date} className="border-b border-line">
                   <th scope="row" className="py-3 pr-4 font-semibold">
-                    {endText(messages, option)}
+                    {formatEnd(messages, option)}
                   </th>
                   <td className="py-3 pr-4">{formatDate(messages, option.receiveBy, "medium")}</td>
                   <td className="py-3">{formatDate(messages, option.postBy, "medium")}</td>

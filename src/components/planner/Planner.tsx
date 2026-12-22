@@ -34,7 +34,7 @@ export const Planner = ({ locale }: Props): ReactElement => {
   const messages = getMessages(locale);
   const state = parsePlannerState(useSearch());
   const today = useToday();
-  const canton = findCanton(state.canton);
+  const canton = state.canton === undefined ? undefined : findCanton(state.canton);
   const resolved = resolveRule(state);
   const year = today === "" ? 0 : Number(today.slice(0, 4));
   const plan =

@@ -5,7 +5,7 @@ import type { TerminationRule } from "../termination/types";
  * Local custom for the end of a lease, used only when the contract names no dates.
  * - A month-based termination rule.
  * - `none`: no customary dates; the lease ends at the end of a three-month period from its start (Art. 266c OR).
- * - `askLocally`: the dates differ by municipality and no reliable source lists them.
+ * - `askLocally`: the area has its own dates, but only one source names them, so nothing is calculated from them.
  */
 export type CustomRule = Exclude<TerminationRule, { kind: "leasePeriods" }> | { kind: "none" } | { kind: "askLocally" };
 

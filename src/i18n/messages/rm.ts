@@ -86,7 +86,8 @@ export const rm: Messages = {
   dates: {
     months: MONTHS,
     weekdays: WEEKDAYS,
-    medium: (parts) => `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""}, ${String(parts.day)} ${ofMonth(parts.month)}`,
+    medium: (parts) =>
+      `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""}, ${String(parts.day)} ${ofMonth(parts.month)} ${String(parts.year)}`,
     long: (parts) => `${WEEKDAYS[parts.weekday - 1] ?? ""}, ${full(parts)}`,
     full,
   },
@@ -117,14 +118,14 @@ export const rm: Messages = {
     monthEndsExceptDecember: "Mintga fin dal mais, danor december",
     firstOfMonths: (months) => `${list(months.map((name) => firstOf(MONTHS.indexOf(name) + 1)))}, mintgamai a las 12`,
     none: "Nagins termins usitads: fin da mintga perioda da trais mais dapi il cumenzament da la locaziun",
-    askLocally: "Agens termins che nagina funtauna na enumerescha a moda fidaivla",
+    askLocally: "29 da mars e 29 da settember tenor Comparis, betg confermà d’ina segunda funtauna",
   },
   presets: {
     quartale: "Fin mars, zercladur e settember",
     maerzSeptember: "Fin mars e settember",
     ohneDezember: "Mintga fin dal mais, danor december",
     monatsende: "Mintga fin dal mais",
-    waadt: "ils 1 d’avrigl, 1 da fanadur e 1 d’october, a las 12",
+    waadt: "1 d’avrigl, fanadur ed october, a las 12",
     eigene: "Tscherner auters mais",
   },
   form: {
@@ -147,7 +148,7 @@ export const rm: Messages = {
       "Ils termins sa differenzieschan per part da vischnanca a vischnanca. Controllescha els tar l’autoritad da cunciliaziun avant che disdir.",
     leaseStart: "Cumenzament da la locaziun",
     leaseStartHint:
-      "Senza termins usitads finescha la locaziun a la fin da mintga perioda da trais mais, quintà dapi il cumenzament da la locaziun.",
+      "Senza termins usitads finescha la locaziun a la fin da mintga perioda da trais mais, quintà dapi il cumenzament da la locaziun. Sch’ella ha cumenzà amez il mais, dumonda l’autoritad da cunciliaziun.",
     month: "Mais",
     year: "Onn",
     choose: "Tscherner",
@@ -161,7 +162,10 @@ export const rm: Messages = {
       `Tia disditga sto arrivar tar il locatur fin ${receiveBy}. Trametta ella recumandà il pli tard ${postBy}.`,
     handOver: (receiveBy) =>
       `Per la posta è quai memia stretg. Consegna la disditga persunalmain fin ${receiveBy} e lascha confermar la retschavida cun data e suttascripziun sin ina copia.`,
-    daysLeft: (days) => (days === 1 ? "anc 1 di" : `anc ${String(days)} dis`),
+    daysLeft: (days, status) => {
+      const count = days === 1 ? "1 di" : `${String(days)} dis`;
+      return `anc ${count} per ${status === "post" ? "trametter" : "consegnar"}`;
+    },
     today: "oz",
     missed: (end, receiveBy) =>
       `Ina fin da la locaziun per ${end} n’è betg pli pussaivla: la disditga avess stuì arrivar fin ${receiveBy}.`,
@@ -180,7 +184,9 @@ export const rm: Messages = {
     fileName: "disditga",
     askLocallyTitle: "Dumonda tar l’autoritad da cunciliaziun",
     askLocallyText:
-      'Qua valan agens termins usitads che nagina funtauna na enumerescha a moda fidaivla. L’autoritad da cunciliaziun en fatgs da locaziun da tia vischnanca ta di els gratuitamain. Las adressas stattan en la [glista da l’Uffizi federal per l’abitar]({authorities}). Sch’ils termins stattan en tes contract, tscherna survart "En il contract da locaziun".',
+      'Per questa regiun numna Comparis ils 29 da mars ed ils 29 da settember. Nagina segunda funtauna na conferma quai, perquai na quinta Clavis qua nagin termin. L’autoritad da cunciliaziun en fatgs da locaziun da tia vischnanca ta di ils termins gratuitamain. Las adressas stattan en la [glista da l’Uffizi federal per l’abitar]({authorities}). Sch’ils termins stattan en tes contract, tscherna survart "En il contract da locaziun".',
+    needsCanton: "Tscherna l’emprim il chantun da tia abitaziun, lura quinta Clavis.",
+    needsArea: "Tscherna tia regiun, lura quinta Clavis ils termins.",
     needsLeaseStart:
       "Tscherna il mais e l’onn dal cumenzament da tia locaziun, lura quinta Clavis ils termins pussaivels.",
     noMonths: "Tscherna almain in mais.",
@@ -200,6 +206,8 @@ export const rm: Messages = {
     tenants: "Locataris tenor il contract",
     tenantName: (index) => `Num, persuna ${String(index)}`,
     addTenant: "Ulteriura persuna",
+    tooMany:
+      "Dapli che sis persunas n’han betg plaz sin ina pagina. Agiuntai ils auters nums a maun e suttascrivai tuts.",
     removeTenant: (name) => `Allontanar ${name}`,
     street: "Via e numer da l’abitaziun",
     postcodeCity: "NPA e lieu",
@@ -263,7 +271,7 @@ export const rmPages: PageTexts = {
       {
         question: "Poss jau disdir per e-mail?",
         answer:
-          "Na. La disditga sto esser en scrit e suttascritta a maun. E-mail, SMS u fax n’èn betg valaivels. Stampa la brev, suttascriva ella e trametta ella recumandà.",
+          "Na. La disditga sto esser en scrit e suttascritta a maun. E-mail, SMS u fax n’èn betg valaivels. Stampa la brev, suttascriva ella e trametta ella recumandà. Mo ina suttascripziun electronica qualifitgada vala tuttina sco la suttascripziun a maun (art. 14 DO).",
       },
       {
         question: "Tgi sto suttascriver?",
@@ -305,8 +313,10 @@ export const rmPages: PageTexts = {
     upcomingTitle: (months) => `Ils proxims termins cun ${String(months)} mais temp da disditga`,
     upcomingIntro: (date) =>
       `Stadi ${date}, cun ils dis da festa dal chantun. La disditga sto esser arrivada il di indicà.`,
+    askLocally:
+      "Qua valan agens termins. Comparis numna ils 29 da mars ed ils 29 da settember, ma nagina segunda funtauna na conferma quai. Dumonda l’autoritad da cunciliaziun avant che disdir.",
     noUpcoming:
-      "Qua na datti nagins termins fixs. Senza termins usitads finescha la locaziun a la fin da mintga perioda da trais mais dapi ses cumenzament. Nua che las vischnancas han agens termins, ta di l’autoritad da cunciliaziun quels.",
+      "Qua na datti nagins termins fixs. Senza termins usitads finescha la locaziun a la fin da mintga perioda da trais mais dapi ses cumenzament.",
     ctaButton: "Quintar cun mias indicaziuns",
     sourcesTitle: "Funtaunas",
   },
@@ -365,11 +375,11 @@ export const rmPages: PageTexts = {
       { kind: "h2", text: "Tge che resta en il navigatur" },
       {
         kind: "p",
-        text: "Chantun, termins e temp da disditga stattan mo en l’adressa da la pagina, uschia che ti pos memorisar u parter tes resultat sco colliaziun. Clavis quinta en tes navigatur e na trametta nagut a nagin server.",
+        text: "Chantun, termins e temp da disditga stattan mo en l’adressa da la pagina, uschia che ti pos memorisar u parter tes resultat sco colliaziun. Clavis quinta en tes navigatur. Sche ti avras ina tala colliaziun u chargias da nov la pagina, vesa il server l’entira adressa, sco tar mintga website.",
       },
       {
         kind: "p",
-        text: "Tge che ti endateschas per la brev da disditga, pia nums ed adressas, resta mo en la memoria da tes navigatur. Quai na stat betg en l’adressa da la pagina, na vegn betg memorisà ed è davent uschespert che ti serras la pagina.",
+        text: "Tge che ti endateschas per la brev da disditga, pia nums ed adressas, resta mo en la memoria da tes navigatur. Quai na stat betg en l’adressa da la pagina, na vegn betg memorisà ed è davent uschespert che ti serras la pagina. Sche ti midas la lingua amez la brev, surdat tes navigatur las indicaziuns a la nova pagina e las stizza dalunga.",
       },
       {
         kind: "p",

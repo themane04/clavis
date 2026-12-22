@@ -61,7 +61,26 @@ export type IcsEvent = {
   date: IsoDate;
   summary: string;
   description: string;
+  /** Days before the date on which the calendar reminds, at 9 in the morning. */
+  reminderDays?: number;
 };
+
+/**
+ * A reminder in the morning some days before an all-day event (RFC 5545, 3.6.6).
+ * @param event - The entry.
+ * @returns The lines of the alarm, none without a reminder.
+ */
+const alarm = ({ reminderDays, summary }: IcsEvent): string[] =>
+  reminderDays === undefined
+    ? []
+    : [
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${escapeText(summary)}`,
+        // Counted from midnight of the event's day: 15 hours before midnight is 9 in the morning
+        `TRIGGER:-P${String(reminderDays - 1)}DT15H`,
+        "END:VALARM",
+      ];
 
 /**
  * Creates an iCalendar file with one all-day event per entry.
@@ -85,6 +104,7 @@ export const createIcs = (events: readonly IcsEvent[], now: Date): string => {
       `DTEND;VALUE=DATE:${icsDate(addDays(event.date, 1))}`,
       `SUMMARY:${escapeText(event.summary)}`,
       `DESCRIPTION:${escapeText(event.description)}`,
+      ...alarm(event),
       "END:VEVENT",
     ]),
     "END:VCALENDAR",

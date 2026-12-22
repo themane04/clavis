@@ -76,8 +76,7 @@ export const de: Messages = {
   dates: {
     months: MONTHS,
     weekdays: WEEKDAYS,
-    medium: (parts) =>
-      `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""}, ${String(parts.day)}. ${MONTHS[parts.month - 1] ?? ""}`,
+    medium: (parts) => `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""}, ${full(parts)}`,
     long: (parts) => `${WEEKDAYS[parts.weekday - 1] ?? ""}, ${full(parts)}`,
     full,
   },
@@ -108,14 +107,14 @@ export const de: Messages = {
     monthEndsExceptDecember: "Jedes Monatsende ausser Dezember",
     firstOfMonths: (months) => `${list(months.map(firstOf))}, jeweils 12 Uhr`,
     none: "Keine ortsüblichen Termine: Ende jeder dreimonatigen Mietdauer ab Mietbeginn",
-    askLocally: "Eigene Termine, die keine Quelle zuverlässig auflistet",
+    askLocally: "29. März und 29. September laut Comparis, von keiner zweiten Quelle bestätigt",
   },
   presets: {
     quartale: "Ende März, Juni und September",
     maerzSeptember: "Ende März und September",
     ohneDezember: "Jedes Monatsende ausser Dezember",
     monatsende: "Jedes Monatsende",
-    waadt: "1. April, 1. Juli und 1. Oktober, 12 Uhr",
+    waadt: "1. April, Juli und Oktober, 12 Uhr",
     eigene: "Andere Monate wählen",
   },
   form: {
@@ -138,7 +137,7 @@ export const de: Messages = {
       "Die Termine unterscheiden sich teils von Gemeinde zu Gemeinde. Prüf sie bei der Schlichtungsbehörde, bevor du kündigst.",
     leaseStart: "Mietbeginn",
     leaseStartHint:
-      "Ohne ortsübliche Termine endet die Miete am Ende jeder dreimonatigen Mietdauer, gezählt ab Mietbeginn.",
+      "Ohne ortsübliche Termine endet die Miete am Ende jeder dreimonatigen Mietdauer, gezählt ab Mietbeginn. Hat sie mitten im Monat begonnen, frag die Schlichtungsbehörde.",
     month: "Monat",
     year: "Jahr",
     choose: "Wählen",
@@ -152,7 +151,10 @@ export const de: Messages = {
       `Deine Kündigung muss bis ${receiveBy} bei der Vermieterschaft ankommen. Schick sie eingeschrieben bis spätestens ${postBy}.`,
     handOver: (receiveBy) =>
       `Für die Post ist es zu knapp. Gib die Kündigung bis ${receiveBy} persönlich ab und lass dir den Empfang mit Datum und Unterschrift auf einer Kopie bestätigen.`,
-    daysLeft: (days) => (days === 1 ? "noch 1 Tag" : `noch ${String(days)} Tage`),
+    daysLeft: (days, status) => {
+      const count = days === 1 ? "1 Tag" : `${String(days)} Tage`;
+      return `noch ${count} ${status === "post" ? "zum Abschicken" : "zur Übergabe"}`;
+    },
     today: "heute",
     missed: (end, receiveBy) =>
       `Das Mietende per ${end} ist nicht mehr möglich: Die Kündigung hätte bis ${receiveBy} ankommen müssen.`,
@@ -171,7 +173,9 @@ export const de: Messages = {
     fileName: "kuendigung",
     askLocallyTitle: "Frag bei der Schlichtungsbehörde nach",
     askLocallyText:
-      'Hier gelten eigene ortsübliche Termine, die keine Quelle zuverlässig auflistet. Die Schlichtungsbehörde für Mietsachen deiner Gemeinde nennt sie dir kostenlos. Die Adressen stehen in der [Liste des Bundesamts für Wohnungswesen]({authorities}). Stehen die Termine in deinem Mietvertrag, wähl oben "Im Mietvertrag".',
+      'Comparis nennt für diese Gegend den 29. März und den 29. September. Eine zweite Quelle, die das bestätigt, gibt es nicht, darum rechnet Clavis hier keine Frist aus. Die Schlichtungsbehörde für Mietsachen deiner Gemeinde nennt dir die Termine kostenlos. Die Adressen stehen in der [Liste des Bundesamts für Wohnungswesen]({authorities}). Stehen die Termine in deinem Mietvertrag, wähl oben "Im Mietvertrag".',
+    needsCanton: "Wähl zuerst den Kanton deiner Wohnung, dann rechnet Clavis.",
+    needsArea: "Wähl dein Gebiet, dann rechnet Clavis die Termine aus.",
     needsLeaseStart: "Wähl Monat und Jahr deines Mietbeginns, dann rechnet Clavis die möglichen Termine aus.",
     noMonths: "Wähl mindestens einen Monat.",
     nothingFound: "In den nächsten drei Jahren gibt es keinen passenden Termin. Prüf deine Angaben.",
@@ -190,6 +194,8 @@ export const de: Messages = {
     tenants: "Mieterinnen und Mieter laut Vertrag",
     tenantName: (index) => `Name, Person ${String(index)}`,
     addTenant: "Weitere Person",
+    tooMany:
+      "Mehr als sechs Personen haben keinen Platz auf einer Seite. Schreibt die übrigen Namen von Hand dazu und unterschreibt alle.",
     removeTenant: (name) => `${name} entfernen`,
     street: "Strasse und Nummer der Wohnung",
     postcodeCity: "PLZ und Ort",
@@ -253,7 +259,7 @@ export const dePages: PageTexts = {
       {
         question: "Kann ich per E-Mail kündigen?",
         answer:
-          "Nein. Die Kündigung muss schriftlich und von Hand unterschrieben sein. E-Mail, SMS oder Fax sind nicht gültig. Druck den Brief aus, unterschreib ihn und schick ihn eingeschrieben.",
+          "Nein. Die Kündigung muss schriftlich und von Hand unterschrieben sein. E-Mail, SMS oder Fax sind nicht gültig. Druck den Brief aus, unterschreib ihn und schick ihn eingeschrieben. Der Unterschrift von Hand gleichgestellt ist nur eine qualifizierte elektronische Signatur (Art. 14 OR).",
       },
       {
         question: "Wer muss unterschreiben?",
@@ -295,8 +301,10 @@ export const dePages: PageTexts = {
     upcomingTitle: (months) => `Die nächsten Termine mit ${String(months)} Monaten Frist`,
     upcomingIntro: (date) =>
       `Stand ${date}, mit den Feiertagen des Kantons. Die Kündigung muss am genannten Tag angekommen sein.`,
+    askLocally:
+      "Hier gelten eigene Termine. Comparis nennt den 29. März und den 29. September, eine zweite Quelle bestätigt das nicht. Frag vor der Kündigung bei der Schlichtungsbehörde nach.",
     noUpcoming:
-      "Hier gibt es keine festen Termine. Ohne ortsübliche Termine endet die Miete am Ende jeder dreimonatigen Mietdauer ab Mietbeginn. Wo die Gemeinden eigene Termine haben, nennt sie dir die Schlichtungsbehörde.",
+      "Hier gibt es keine festen Termine. Ohne ortsübliche Termine endet die Miete am Ende jeder dreimonatigen Mietdauer ab Mietbeginn.",
     ctaButton: "Mit meinen Angaben rechnen",
     sourcesTitle: "Quellen",
   },
@@ -355,11 +363,11 @@ export const dePages: PageTexts = {
       { kind: "h2", text: "Was im Browser bleibt" },
       {
         kind: "p",
-        text: "Kanton, Kündigungstermine und Frist stehen nur in der Adresse der Seite, damit du dein Ergebnis als Link speichern oder teilen kannst. Clavis rechnet in deinem Browser und sendet nichts davon an einen Server.",
+        text: "Kanton, Kündigungstermine und Frist stehen nur in der Adresse der Seite, damit du dein Ergebnis als Link speichern oder teilen kannst. Clavis rechnet in deinem Browser. Öffnest du einen solchen Link oder lädst du die Seite neu, sieht der Server die ganze Adresse, wie bei jeder Website.",
       },
       {
         kind: "p",
-        text: "Was du für den Kündigungsbrief eingibst, also Namen und Adressen, bleibt nur im Speicher deines Browsers. Es steht nicht in der Adresse der Seite, wird nicht gespeichert und ist weg, sobald du die Seite schliesst.",
+        text: "Was du für den Kündigungsbrief eingibst, also Namen und Adressen, bleibt nur im Speicher deines Browsers. Es steht nicht in der Adresse der Seite, wird nicht gespeichert und ist weg, sobald du die Seite schliesst. Wechselst du mitten im Brief die Sprache, übergibt dein Browser die Angaben der neuen Seite und löscht sie dabei wieder.",
       },
       {
         kind: "p",

@@ -35,5 +35,6 @@ export const fr: LetterTexts = {
       ? "Nous restons volontiers à votre disposition pour fixer un rendez-vous pour la remise du logement."
       : "Je reste volontiers à votre disposition pour fixer un rendez-vous pour la remise du logement.",
   closing: "Meilleures salutations",
-  consent: () => "Je consens expressément à la résiliation du bail de notre logement de famille (art. 266m CO).",
+  consent: () =>
+    "Je consens expressément à la résiliation du bail de notre logement de famille (art.\u00A0266m\u00A0CO).",
 };

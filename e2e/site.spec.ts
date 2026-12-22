@@ -3,12 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = [
   "/",
-  "/?kanton=bern&quelle=ortsueblich",
+  "/?kanton=bern",
+  "/?kanton=bern&quelle=ortsueblich&gebiet=stadt",
   "/?kanton=luzern&quelle=ortsueblich&mietbeginn=2024-02",
-  "/?kanton=tessin&quelle=ortsueblich",
+  "/?kanton=tessin&quelle=ortsueblich&gebiet=lugano",
   "/kuendigungstermine/",
   "/kuendigungstermine/bern/",
   "/kuendigungstermine/waadt/",
+  "/kuendigungstermine/tessin/",
   "/methodik/",
   "/impressum/",
   "/datenschutz/",
@@ -51,9 +53,10 @@ test.describe("the planner", () => {
 
   test("shows the earliest end, the deadlines and keeps the settings in the link", async ({ page }) => {
     await page.goto("/");
+    const result = page.getByRole("region", { name: "Ergebnis" });
+    await expect(result.getByText("Wähl zuerst den Kanton deiner Wohnung")).toBeVisible();
     await page.getByRole("combobox", { name: "Kanton der Wohnung" }).selectOption("BE");
     await expect(page).toHaveURL(/\?kanton=bern$/);
-    const result = page.getByRole("region", { name: "Ergebnis" });
     await expect(result.getByText("31. März 2027", { exact: true })).toBeVisible();
     await expect(result.getByText(/bis Donnerstag, 31\. Dezember 2026 bei der Vermieterschaft/)).toBeVisible();
     await expect(result.getByText(/bis spätestens Dienstag, 29\. Dezember 2026/)).toBeVisible();
@@ -73,6 +76,45 @@ test.describe("the planner", () => {
     await expect(result.getByText(/bis Donnerstag, 31\. Dezember 2026/)).toBeVisible();
   });
 
+  test("asks for the area, and for month and year of the lease start", async ({ page }) => {
+    await page.goto("/?kanton=zuerich&quelle=ortsueblich");
+    const result = page.getByRole("region", { name: "Ergebnis" });
+    await expect(result.getByText("Wähl dein Gebiet")).toBeVisible();
+    await page.getByRole("combobox", { name: "Gebiet" }).selectOption("stadt");
+    await expect(result.getByText("31. März 2027", { exact: true })).toBeVisible();
+
+    await page.getByRole("combobox", { name: "Kanton der Wohnung" }).selectOption("GE");
+    await page.getByRole("combobox", { name: "Monat" }).selectOption("1");
+    await expect(result.getByText("Wähl Monat und Jahr deines Mietbeginns")).toBeVisible();
+    await page.getByRole("combobox", { name: "Jahr" }).selectOption("2020");
+    await expect(result.getByText("31. März 2027", { exact: true })).toBeVisible();
+  });
+
+  test("own months can be cleared to start fresh", async ({ page }) => {
+    await page.goto("/?kanton=bern&termine=3-6");
+    const months = page.getByRole("group", { name: "Auf Ende welcher Monate?" });
+    for (const month of ["März", "Juni"]) await months.getByText(month, { exact: true }).click();
+    const result = page.getByRole("region", { name: "Ergebnis" });
+    await expect(result.getByText("Wähl mindestens einen Monat.")).toBeVisible();
+    await months.getByText("April", { exact: true }).click();
+    await expect(result.getByText("30. April 2027", { exact: true })).toBeVisible();
+  });
+
+  test("says to hand the letter over when the post is too slow", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-30T10:00:00+01:00"));
+    await page.goto("/?kanton=bern");
+    const result = page.getByRole("region", { name: "Ergebnis" });
+    await expect(result.getByText(/Gib die Kündigung bis Donnerstag, 31\. Dezember 2026 persönlich ab/)).toBeVisible();
+    await expect(result.getByText("noch 1 Tag zur Übergabe")).toBeVisible();
+  });
+
+  test("Lugano names its own dates everywhere, without a deadline", async ({ page }) => {
+    await page.goto("/?kanton=tessin&quelle=ortsueblich&gebiet=lugano");
+    await expect(page.getByText(/Comparis nennt für diese Gegend den 29\. März und den 29\. September/)).toBeVisible();
+    await page.goto("/kuendigungstermine/tessin/");
+    await expect(page.getByText(/Hier gelten eigene Termine\. Comparis nennt den 29\. März/)).toBeVisible();
+  });
+
   test("downloads the deadlines as a calendar file", async ({ page }) => {
     await page.goto("/?kanton=bern");
     const download = page.waitForEvent("download");
@@ -85,12 +127,14 @@ test.describe("the planner", () => {
     const ics = Buffer.concat(chunks).toString("utf8");
     expect(ics).toContain("DTSTART;VALUE=DATE:20261229");
     expect(ics).toContain("DTSTART;VALUE=DATE:20270331");
+    expect(ics).toContain("TRIGGER:-P2DT15H");
   });
 
   test("fills the letter without putting personal data in the link", async ({ page }) => {
     await page.goto("/?kanton=bern");
     await page.getByRole("textbox", { name: "Name, Person 1" }).fill("Anna Muster");
     await page.getByRole("button", { name: "Weitere Person" }).click();
+    await expect(page.getByRole("textbox", { name: "Name, Person 2" })).toBeFocused();
     await page.getByRole("textbox", { name: "Name, Person 2" }).fill("Ben Muster");
     const letter = page.locator("#letter-sheet");
     await expect(letter).toContainText("Hiermit kündigen wir den Mietvertrag für unsere Wohnung");
@@ -105,6 +149,45 @@ test.describe("the planner", () => {
     });
     await page.getByRole("button", { name: "Drucken oder als PDF sichern" }).click();
     await expect(page.locator("body")).toHaveAttribute("data-printed-as", "kuendigung-2027-03-31");
+  });
+
+  test("shows the deadline of the end date picked in the letter", async ({ page }) => {
+    await page.goto("/?kanton=waadt&termine=waadt");
+    await page.getByRole("combobox", { name: "Mietende" }).selectOption({ label: "1. Juli 2027, 12 Uhr" });
+    await expect(page.locator("#letter-end-hint")).toContainText("bis Mittwoch, 31. März 2027");
+  });
+
+  test("the letter survives a change of language, but not a reload", async ({ page }) => {
+    await page.goto("/?kanton=bern");
+    await page.getByRole("textbox", { name: "Name, Person 1" }).fill("Anna Muster");
+    await page.getByRole("navigation", { name: "Sprache" }).getByRole("link", { name: "Français" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr-CH");
+    await expect(page.locator("#letter-sheet")).toContainText("Anna Muster");
+    await expect(page.locator("#letter-sheet")).toContainText("Par la présente, je résilie le bail");
+    expect(await page.evaluate(() => sessionStorage.getItem("clavis.letter"))).toBeNull();
+    expect(page.url()).not.toContain("Muster");
+    await page.reload();
+    await expect(page.locator("#letter-sheet")).not.toContainText("Anna Muster");
+  });
+
+  test("the fullest letter prints on one page", async ({ page }) => {
+    await page.goto("/?kanton=bern");
+    const add = page.getByRole("button", { name: "Weitere Person" });
+    for (let person = 1; person <= 6; person += 1) {
+      if (person > 1) await add.click();
+      await page
+        .getByRole("textbox", { name: `Name, Person ${String(person)}` })
+        .fill("Alexandra Müller-Schönenberger");
+    }
+    await expect(add).toHaveCount(0);
+    await page.getByLabel(/^Ehe- oder eingetragene/).fill("Maximilian Müller-Schönenberger");
+    await page.getByRole("textbox", { name: "Wohnung (freiwillig)" }).fill("4½-Zimmer-Wohnung, 3. Stock links");
+    await page.getByRole("textbox", { name: "Name oder Firma" }).fill("Liegenschaftsverwaltung Beispiel AG");
+    for (const letterLanguage of ["de", "fr", "it", "rm"]) {
+      await page.getByLabel("Sprache des Briefs").selectOption(letterLanguage);
+      const pdf = await page.pdf({ preferCSSPageSize: true });
+      expect(pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g), letterLanguage).toHaveLength(1);
+    }
   });
 });
 

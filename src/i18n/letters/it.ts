@@ -35,5 +35,5 @@ export const it: LetterTexts = {
       ? "Restiamo volentieri a disposizione per fissare un appuntamento per la riconsegna dell’appartamento."
       : "Resto volentieri a disposizione per fissare un appuntamento per la riconsegna dell’appartamento.",
   closing: "Cordiali saluti",
-  consent: () => "Acconsento espressamente alla disdetta della nostra abitazione familiare (art. 266m CO).",
+  consent: () => "Acconsento espressamente alla disdetta della nostra abitazione familiare (art.\u00A0266m\u00A0CO).",
 };

@@ -46,9 +46,12 @@ const filled = (value: string, placeholder: string): ReactNode =>
  * @returns The A4 sheet.
  */
 export const LetterSheet = ({ texts, fields, end, today, placeholder }: Props): ReactElement => {
-  const tenants = fields.tenants.filter((tenant) => tenant.name.trim() !== "");
-  const signers: readonly Tenant[] = tenants.length > 0 ? tenants : [{ id: -1, name: "" }];
+  // A person without a name keeps a marked gap: everyone in the lease has to sign, so nobody may vanish silently
+  const signers: readonly Tenant[] = fields.tenants;
   const plural = signers.length > 1;
+  // A shared flat or a spouse on top would push the letter onto a second page, so everything moves closer together
+  const isDense = signers.length + (fields.spouse.trim() === "" ? 0 : 1) > 3;
+  const names = signers.map((signer) => signer.name.trim()).filter((name) => name !== "");
   const endDate = texts.date(toDateParts(end.date));
   const objectLine = [fields.object.trim(), fields.street.trim(), fields.postcodeCity.trim()]
     .filter((part) => part !== "")
@@ -57,19 +60,23 @@ export const LetterSheet = ({ texts, fields, end, today, placeholder }: Props): 
   return (
     <article
       id="letter-sheet"
-      className="mx-auto max-w-[210mm] bg-sheet p-6 text-[0.9375rem] leading-normal shadow-sm ring-1 ring-line sm:p-12 print:max-w-none print:pt-[20mm] print:pr-[20mm] print:pb-[20mm] print:pl-[25mm] print:text-[11pt] print:shadow-none print:ring-0"
+      className="mx-auto max-w-[210mm] bg-sheet p-6 text-[0.9375rem] leading-normal wrap-anywhere shadow-sm ring-1 ring-line sm:p-12 print:max-w-none print:pt-[20mm] print:pr-[20mm] print:pb-[20mm] print:pl-[25mm] print:text-[11pt] print:shadow-none print:ring-0"
     >
       <p>
-        {signers.map((signer) => (
-          <span key={signer.id} className="block">
-            {filled(signer.name, placeholder)}
-          </span>
-        ))}
+        {isDense ? (
+          <span className="block">{filled(names.join(", "), placeholder)}</span>
+        ) : (
+          signers.map((signer) => (
+            <span key={signer.id} className="block">
+              {filled(signer.name, placeholder)}
+            </span>
+          ))
+        )}
         <span className="block">{filled(fields.street, placeholder)}</span>
         <span className="block">{filled(fields.postcodeCity, placeholder)}</span>
       </p>
 
-      <div className="mt-10 ml-auto w-full sm:w-1/2 print:w-[85mm]">
+      <div className={`${isDense ? "mt-6" : "mt-10"} ml-auto w-full sm:w-1/2 print:w-[85mm]`}>
         <p className="font-semibold">{texts.registered}</p>
         <p className="mt-2">
           <span className="block">{filled(fields.landlordName, placeholder)}</span>
@@ -78,7 +85,7 @@ export const LetterSheet = ({ texts, fields, end, today, placeholder }: Props): 
         </p>
       </div>
 
-      <p className="mt-10">
+      <p className={isDense ? "mt-6" : "mt-10"}>
         {texts.placeDate(
           fields.place.trim() === "" ? `[${placeholder}]` : fields.place.trim(),
           texts.date(toDateParts(today)),
@@ -96,7 +103,7 @@ export const LetterSheet = ({ texts, fields, end, today, placeholder }: Props): 
       <p className="mt-4">{texts.handover(plural)}</p>
       <p className="mt-4">{texts.closing}</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-10">
+      <div className={`mt-6 grid grid-cols-2 gap-x-8 ${isDense ? "gap-y-3" : "gap-y-10"}`}>
         {signers.map((signer) => (
           <div key={signer.id} className="pt-10">
             <div className="border-t border-ink pt-1">{filled(signer.name, placeholder)}</div>
@@ -105,7 +112,7 @@ export const LetterSheet = ({ texts, fields, end, today, placeholder }: Props): 
       </div>
 
       {fields.spouse.trim() !== "" && (
-        <div className="mt-10">
+        <div className={isDense ? "mt-6" : "mt-10"}>
           <p>{texts.consent(fields.spouse.trim())}</p>
           <div className="mt-2 grid grid-cols-2 gap-x-8">
             <div className="pt-10">

@@ -45,5 +45,6 @@ export const rm: LetterTexts = {
       ? "Per la consegna da l’abitaziun fixain nus gugent in termin cun Vus."
       : "Per la consegna da l’abitaziun fix jau gugent in termin cun Vus.",
   closing: "Cordials salids",
-  consent: () => "Jau sun expressamain d’accord cun la disditga da nossa abitaziun da famiglia (art. 266m DO).",
+  consent: () =>
+    "Jau sun expressamain d’accord cun la disditga da nossa abitaziun da famiglia (art.\u00A0266m\u00A0DO).",
 };

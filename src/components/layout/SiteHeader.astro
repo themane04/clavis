@@ -28,14 +28,14 @@ const isCurrent = (href: string): boolean => (href === "/" ? path === "/" : path
       <img src="/favicon.svg" alt="" width="28" height="28" />
       Clavis
     </a>
-    <nav aria-label={layout.mainNav} class="order-last -mx-2.5 w-full sm:order-none sm:mx-0 sm:w-auto">
+    <nav aria-label={layout.mainNav} class="order-last -mx-1.5 w-full sm:order-none sm:mx-0 sm:w-auto">
       <ul class="flex flex-wrap gap-1 font-semibold">
         {LINKS.map((link) => (
           <li>
             <a
               href={localizePath(locale, link.path)}
               aria-current={isCurrent(link.path) ? "page" : undefined}
-              class="block rounded-md px-2.5 py-1.5 text-muted transition-colors hover:bg-paper hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+              class="block rounded-md px-1.5 py-1.5 text-muted sm:px-2.5 transition-colors hover:bg-paper hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
             >
               {link.label}
             </a>
@@ -53,7 +53,7 @@ const isCurrent = (href: string): boolean => (href === "/" ? path === "/" : path
               lang={LOCALE_TAGS[each]}
               aria-current={each === locale ? "true" : undefined}
               data-language={each}
-              class="block rounded-md px-2 py-1 text-muted uppercase transition-colors hover:text-ink aria-[current=true]:bg-sheet aria-[current=true]:text-ink aria-[current=true]:shadow-sm"
+              class="block rounded-md px-2.5 py-2.5 text-muted uppercase sm:px-2 sm:py-1 transition-colors hover:text-ink aria-[current=true]:bg-sheet aria-[current=true]:text-ink aria-[current=true]:shadow-sm"
             >
               <span aria-hidden="true">{each}</span>
               <span class="sr-only">{LANGUAGE_NAMES[each]}</span>

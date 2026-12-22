@@ -29,5 +29,5 @@ export const de: LetterTexts = {
   handover: (plural) =>
     `Für die Wohnungsübergabe ${plural ? "vereinbaren wir" : "vereinbare ich"} gerne einen Termin mit Ihnen.`,
   closing: "Freundliche Grüsse",
-  consent: () => "Ich stimme der Kündigung unserer Familienwohnung ausdrücklich zu (Art. 266m OR).",
+  consent: () => "Ich stimme der Kündigung unserer Familienwohnung ausdrücklich zu (Art.\u00A0266m\u00A0OR).",
 };

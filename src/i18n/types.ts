@@ -1,4 +1,5 @@
 import type { CantonCode } from "../domain/holidays/types";
+import type { OptionStatus } from "../domain/termination/types";
 import type { ContractPreset } from "../lib/contractPresets";
 
 /** A date split into the parts the date formats need. */
@@ -58,7 +59,7 @@ export type Messages = {
     months: readonly string[];
     /** Monday first. */
     weekdays: readonly string[];
-    /** Weekday plus day and month, e.g. "Do., 31. Dezember". */
+    /** Short weekday, day, month and year, e.g. "Do., 31. Dezember 2026". */
     medium: (parts: DateParts) => string;
     /** Weekday, day, month and year. */
     long: (parts: DateParts) => string;
@@ -115,7 +116,8 @@ export type Messages = {
     noon: string;
     post: (receiveBy: string, postBy: string) => string;
     handOver: (receiveBy: string) => string;
-    daysLeft: (days: number) => string;
+    /** What the days are left for: posting the letter or handing it over. */
+    daysLeft: (days: number, status: OptionStatus) => string;
     today: string;
     missed: (end: string, receiveBy: string) => string;
     timelineLabel: string;
@@ -134,6 +136,8 @@ export type Messages = {
     askLocallyTitle: string;
     /** `{authorities}` becomes the link to the list of conciliation authorities. */
     askLocallyText: string;
+    needsCanton: string;
+    needsArea: string;
     needsLeaseStart: string;
     noMonths: string;
     nothingFound: string;
@@ -151,6 +155,8 @@ export type Messages = {
     tenants: string;
     tenantName: (index: number) => string;
     addTenant: string;
+    /** Shown when the letter has no room for another tenant. */
+    tooMany: string;
     removeTenant: (name: string) => string;
     street: string;
     postcodeCity: string;
@@ -216,6 +222,8 @@ export type PageTexts = {
     upcomingTitle: (months: number) => string;
     /** `date` is the day the page was built. */
     upcomingIntro: (date: string) => string;
+    /** An area with its own dates that only one source names. */
+    askLocally: string;
     noUpcoming: string;
     ctaButton: string;
     sourcesTitle: string;

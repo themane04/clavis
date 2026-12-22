@@ -117,8 +117,7 @@ export const fr: Messages = {
   dates: {
     months: MONTHS,
     weekdays: WEEKDAYS,
-    medium: (parts) =>
-      `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""} ${dayOf(parts.day)} ${MONTHS[parts.month - 1] ?? ""}`,
+    medium: (parts) => `${WEEKDAYS_SHORT[parts.weekday - 1] ?? ""} ${full(parts)}`,
     long: (parts) => `${WEEKDAYS[parts.weekday - 1] ?? ""} ${full(parts)}`,
     full,
   },
@@ -149,14 +148,14 @@ export const fr: Messages = {
     monthEndsExceptDecember: "Chaque fin de mois, sauf décembre",
     firstOfMonths: (months) => `${list(months.map(firstOf))}, à midi`,
     none: "Pas de termes usuels : fin de chaque période de trois mois depuis le début du bail",
-    askLocally: "Des termes propres qu’aucune source ne recense de façon fiable",
+    askLocally: "29 mars et 29 septembre selon Comparis, sans deuxième source qui le confirme",
   },
   presets: {
     quartale: "Fin mars, fin juin et fin septembre",
     maerzSeptember: "Fin mars et fin septembre",
     ohneDezember: "Chaque fin de mois, sauf décembre",
     monatsende: "Chaque fin de mois",
-    waadt: "1er avril, 1er juillet et 1er octobre, à midi",
+    waadt: "1er avril, juillet et octobre, à midi",
     eigene: "Choisir d’autres mois",
   },
   form: {
@@ -179,7 +178,7 @@ export const fr: Messages = {
       "Les termes varient parfois d’une commune à l’autre. Vérifie-les auprès de l’autorité de conciliation avant de résilier.",
     leaseStart: "Début du bail",
     leaseStartHint:
-      "Sans termes usuels, le bail prend fin à la fin de chaque période de trois mois, comptée depuis le début du bail.",
+      "Sans termes usuels, le bail prend fin à la fin de chaque période de trois mois, comptée depuis le début du bail. S’il a commencé en cours de mois, demande à l’autorité de conciliation.",
     month: "Mois",
     year: "Année",
     choose: "Choisir",
@@ -193,7 +192,10 @@ export const fr: Messages = {
       `Ta résiliation doit parvenir au bailleur au plus tard le ${receiveBy}. Envoie-la en recommandé d’ici le ${postBy}.`,
     handOver: (receiveBy) =>
       `C’est trop juste pour la poste. Remets ta résiliation en main propre d’ici le ${receiveBy} et fais confirmer la réception avec date et signature sur une copie.`,
-    daysLeft: (days) => (days === 1 ? "encore 1 jour" : `encore ${String(days)} jours`),
+    daysLeft: (days, status) => {
+      const count = days === 1 ? "1 jour" : `${String(days)} jours`;
+      return `encore ${count} pour ${status === "post" ? "l’envoyer" : "la remettre"}`;
+    },
     today: "aujourd’hui",
     missed: (end, receiveBy) =>
       `Une fin de bail au ${end} n’est plus possible${NBSP}: la résiliation aurait dû arriver au plus tard le ${receiveBy}.`,
@@ -212,7 +214,9 @@ export const fr: Messages = {
     fileName: "resiliation",
     askLocallyTitle: "Renseigne-toi auprès de l’autorité de conciliation",
     askLocallyText:
-      'Ici, les termes usuels sont propres à la région et aucune source ne les recense de façon fiable. L’autorité de conciliation en matière de bail de ta commune te les indique gratuitement. Les adresses figurent dans la [liste de l’Office fédéral du logement]({authorities}). Si les termes figurent dans ton bail, choisis "Dans le bail" plus haut.',
+      'Pour cette région, Comparis indique le 29 mars et le 29 septembre. Aucune deuxième source ne le confirme, c’est pourquoi Clavis ne calcule pas de délai ici. L’autorité de conciliation en matière de bail de ta commune t’indique les termes gratuitement. Les adresses figurent dans la [liste de l’Office fédéral du logement]({authorities}). Si les termes figurent dans ton bail, choisis "Dans le bail" plus haut.',
+    needsCanton: "Choisis d’abord le canton de ton logement, et Clavis calcule.",
+    needsArea: "Choisis ta région, et Clavis calcule les termes.",
     needsLeaseStart: "Choisis le mois et l’année du début de ton bail, et Clavis calcule les termes possibles.",
     noMonths: "Choisis au moins un mois.",
     nothingFound: "Aucun terme possible dans les trois prochaines années. Vérifie tes indications.",
@@ -231,6 +235,7 @@ export const fr: Messages = {
     tenants: "Locataires selon le bail",
     tenantName: (index) => `Nom, personne ${String(index)}`,
     addTenant: "Ajouter une personne",
+    tooMany: "Plus de six personnes ne tiennent pas sur une page. Ajoutez les autres noms à la main et signez tous.",
     removeTenant: (name) => `Retirer ${name}`,
     street: "Rue et numéro du logement",
     postcodeCity: "NPA et localité",
@@ -294,7 +299,7 @@ export const frPages: PageTexts = {
       {
         question: "Puis-je résilier par e-mail ?",
         answer:
-          "Non. La résiliation doit être écrite et signée à la main. Un e-mail, un SMS ou un fax ne sont pas valables. Imprime la lettre, signe-la et envoie-la en recommandé.",
+          "Non. La résiliation doit être écrite et signée à la main. Un e-mail, un SMS ou un fax ne sont pas valables. Imprime la lettre, signe-la et envoie-la en recommandé. Seule une signature électronique qualifiée est assimilée à la signature manuscrite (art. 14 CO).",
       },
       {
         question: "Qui doit signer ?",
@@ -336,8 +341,10 @@ export const frPages: PageTexts = {
     upcomingTitle: (months) => `Les prochains termes avec un délai de ${String(months)}${NBSP}mois`,
     upcomingIntro: (date) =>
       `État au ${date}, avec les jours fériés du canton. La résiliation doit être arrivée au jour indiqué.`,
+    askLocally:
+      "Ici, des termes propres s’appliquent. Comparis indique le 29 mars et le 29 septembre, sans qu’une deuxième source le confirme. Renseigne-toi auprès de l’autorité de conciliation avant de résilier.",
     noUpcoming:
-      "Il n’y a pas de termes fixes ici. Sans termes usuels, le bail prend fin à la fin de chaque période de trois mois depuis son début. Là où les communes ont leurs propres termes, l’autorité de conciliation te les indique.",
+      "Il n’y a pas de termes fixes ici. Sans termes usuels, le bail prend fin à la fin de chaque période de trois mois depuis son début.",
     ctaButton: "Calculer avec mes indications",
     sourcesTitle: "Sources",
   },
@@ -396,11 +403,11 @@ export const frPages: PageTexts = {
       { kind: "h2", text: "Ce qui reste dans le navigateur" },
       {
         kind: "p",
-        text: "Le canton, les termes et le délai figurent uniquement dans l’adresse de la page, pour que tu puisses enregistrer ou partager ton résultat sous forme de lien. Clavis calcule dans ton navigateur et n’envoie rien à un serveur.",
+        text: "Le canton, les termes et le délai figurent uniquement dans l’adresse de la page, pour que tu puisses enregistrer ou partager ton résultat sous forme de lien. Clavis calcule dans ton navigateur. Si tu ouvres un tel lien ou recharges la page, le serveur voit l’adresse complète, comme pour tout site web.",
       },
       {
         kind: "p",
-        text: "Ce que tu saisis pour la lettre de résiliation, c’est-à-dire les noms et les adresses, reste uniquement dans la mémoire de ton navigateur. Rien ne figure dans l’adresse de la page, rien n’est enregistré, et tout disparaît dès que tu fermes la page.",
+        text: "Ce que tu saisis pour la lettre de résiliation, c’est-à-dire les noms et les adresses, reste uniquement dans la mémoire de ton navigateur. Rien ne figure dans l’adresse de la page, rien n’est enregistré, et tout disparaît dès que tu fermes la page. Si tu changes de langue au milieu de la lettre, ton navigateur transmet tes données à la nouvelle page et les efface aussitôt.",
       },
       {
         kind: "p",

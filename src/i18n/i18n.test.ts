@@ -12,13 +12,19 @@ import { toDateParts } from "./toDateParts";
 
 describe("dates", () => {
   it("writes each language's own formats", () => {
-    expect(formatDate(getMessages("de"), "2026-12-31", "medium")).toBe("Do., 31. Dezember");
+    expect(formatDate(getMessages("de"), "2026-12-31", "medium")).toBe("Do., 31. Dezember 2026");
     expect(formatDate(getMessages("de"), "2027-03-31", "long")).toBe("Mittwoch, 31. März 2027");
-    expect(formatDate(getMessages("fr"), "2027-04-01", "medium")).toBe("jeu. 1er avril");
+    expect(formatDate(getMessages("fr"), "2027-04-01", "medium")).toBe("jeu. 1er avril 2027");
     expect(formatDate(getMessages("it"), "2027-03-31", "full")).toBe("31 marzo 2027");
-    expect(formatDate(getMessages("rm"), "2027-04-01", "medium")).toBe("gie, 1 d’avrigl");
+    expect(formatDate(getMessages("rm"), "2027-04-01", "medium")).toBe("gie, 1 d’avrigl 2027");
     expect(getLetterTexts("de").date(toDateParts("2026-12-12"))).toBe("12. Dezember 2026");
     expect(getLetterTexts("fr").date(toDateParts("2027-04-01"))).toBe("1er avril 2027");
+  });
+
+  it("says what the days are left for", () => {
+    expect(getMessages("de").result.daysLeft(7, "post")).toBe("noch 7 Tage zum Abschicken");
+    expect(getMessages("de").result.daysLeft(1, "handOver")).toBe("noch 1 Tag zur Übergabe");
+    expect(getMessages("fr").result.daysLeft(2, "post")).toBe("encore 2 jours pour l’envoyer");
   });
 
   it("names termination dates in words", () => {

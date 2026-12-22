@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 
 import type { TerminationOption } from "../../domain/termination/types";
 import { formatDate } from "../../i18n/formatDate";
+import { formatEnd } from "../../i18n/formatEnd";
 import type { Messages } from "../../i18n/types";
 
 type Props = {
@@ -32,14 +33,12 @@ export const Timeline = ({ messages, option, noticeMonths }: Props): ReactElemen
     {
       key: "notice",
       label: texts.stepNotice(noticeMonths),
-      date: `${formatDate(messages, option.noticeStarts, "medium")} –`,
+      date: formatDate(messages, option.noticeStarts, "medium"),
     },
     {
       key: "end",
       label: texts.stepEnd,
-      date: option.noon
-        ? [formatDate(messages, option.date, "long"), texts.noon].join(", ")
-        : formatDate(messages, option.date, "long"),
+      date: formatEnd(messages, option, "medium"),
     },
   ] as const;
 

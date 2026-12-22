@@ -114,6 +114,7 @@ export const CANTON_CUSTOMS: Readonly<Record<CantonCode, CantonCustom>> = {
   TI: {
     code: "TI",
     options: [
+      // Comparis names 29 March and 29 September; no second source confirms it (searched Dec 22, 2026)
       { id: "lugano", rule: { kind: "askLocally" } },
       { id: "maerzSeptember", rule: { kind: "months", months: [3, 9] } },
       { id: "keine", rule: NONE },

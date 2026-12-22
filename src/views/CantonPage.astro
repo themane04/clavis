@@ -6,6 +6,7 @@ import { cantonHolidayDates } from "../domain/holidays/cantonHolidayDates";
 import type { Canton } from "../domain/holidays/types";
 import { planTermination } from "../domain/termination/planTermination";
 import { formatDate } from "../i18n/formatDate";
+import { formatEnd } from "../i18n/formatEnd";
 import { getMessages } from "../i18n/getMessages";
 import { getPageTexts } from "../i18n/getPageTexts";
 import type { Locale } from "../i18n/locales";
@@ -27,9 +28,9 @@ const today = swissDate(new Date());
 const year = Number(today.slice(0, 4));
 const holidays = cantonHolidayDates(canton, year, year + 3);
 const isSplit = custom.options.length > 1;
-const plannerUrl = (area: string): string => {
+const plannerUrl = (area?: string): string => {
   const params = new URLSearchParams({ kanton: canton.slug, quelle: "ortsueblich" });
-  if (area !== custom.options[0].id) params.set("gebiet", area);
+  if (isSplit && area !== undefined) params.set("gebiet", area);
   return localizePath(locale, `/?${params.toString()}`);
 };
 const areas = custom.options.map((option) => {
@@ -43,10 +44,9 @@ const areas = custom.options.map((option) => {
     name: messages.areas[`${canton.code}/${option.id}`] ?? "",
     description: describeRule(messages, rule),
     options: plan?.options ?? [],
+    withoutDates: rule.kind === "askLocally" ? texts.askLocally : texts.noUpcoming,
   };
 });
-const endText = (date: Parameters<typeof formatDate>[1], noon: boolean): string =>
-  noon ? [formatDate(messages, date, "full"), messages.result.noon].join(", ") : formatDate(messages, date, "full");
 ---
 
 <BaseLayout locale={locale} title={texts.cantonTitle(canton.code)} description={texts.cantonMeta(canton.code)}>
@@ -62,7 +62,7 @@ const endText = (date: Parameters<typeof formatDate>[1], noon: boolean): string 
   <p class="mt-6 max-w-prose text-lg text-muted">
     <RichText
       text={texts.cantonIntro}
-      values={{ planner: plannerUrl(custom.options[0].id) }}
+      values={{ planner: plannerUrl() }}
       linkClass="text-ink underline underline-offset-4 hover:bg-post"
     />
   </p>
@@ -96,9 +96,9 @@ const endText = (date: Parameters<typeof formatDate>[1], noon: boolean): string 
       <div class="mt-8">
         {isSplit && <h3 class="font-display text-2xl font-bold">{area.name}</h3>}
         {area.options.length === 0 ? (
-          <p class="mt-3 max-w-prose text-muted">{texts.noUpcoming}</p>
+          <p class="mt-3 max-w-prose text-muted">{area.withoutDates}</p>
         ) : (
-          <table class="mt-3 w-full text-left tabular">
+          <table class="mt-3 w-full text-left tabular max-sm:text-sm">
             <caption class="sr-only">
               {isSplit
                 ? `${texts.upcomingTitle(MIN_NOTICE_MONTHS)}: ${area.name}`
@@ -121,7 +121,7 @@ const endText = (date: Parameters<typeof formatDate>[1], noon: boolean): string 
               {area.options.map((option) => (
                 <tr class="border-b border-line">
                   <th scope="row" class="py-3 pr-4 font-semibold">
-                    {endText(option.date, option.noon)}
+                    {formatEnd(messages, option)}
                   </th>
                   <td class="py-3 pr-4">{formatDate(messages, option.receiveBy, "medium")}</td>
                   <td class="py-3">{formatDate(messages, option.postBy, "medium")}</td>
