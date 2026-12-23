@@ -380,7 +380,7 @@ export const dePages: PageTexts = {
       { kind: "h2", text: "Hosting" },
       {
         kind: "p",
-        text: "Die Website liegt auf einem Server der netcup GmbH in Nürnberg, Deutschland. Wie jeder Webserver protokolliert er beim Aufruf technische Angaben wie IP-Adresse, Zeitpunkt, aufgerufene Seite und Browser. Sie dienen dem sicheren Betrieb und werden nicht mit anderen Daten verknüpft.",
+        text: "Die Website liegt auf einem Server der netcup GmbH in Nürnberg, Deutschland. Wie jeder Webserver protokolliert er beim Aufruf technische Angaben wie IP-Adresse, Zeitpunkt, aufgerufene Seite, Browser und die Seite, von der du kommst. Sie dienen dem sicheren Betrieb und dem Zählen der Besuche und werden nach rund zwei Wochen gelöscht. Vom Zählen bleiben nur Summen, zum Beispiel Besuche pro Tag und Land, in denen du nicht erkennbar bist.",
       },
       {
         kind: "p",

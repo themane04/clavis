@@ -412,7 +412,7 @@ export const itPages: PageTexts = {
       { kind: "h2", text: "Hosting" },
       {
         kind: "p",
-        text: "Il sito è ospitato su un server di netcup GmbH a Norimberga, in Germania. Come ogni server web, registra a ogni visita dati tecnici come indirizzo IP, ora, pagina visitata e browser. Servono a un funzionamento sicuro e non vengono collegati ad altri dati.",
+        text: "Il sito è ospitato su un server di netcup GmbH a Norimberga, in Germania. Come ogni server web, a ogni visita registra dati tecnici come indirizzo IP, ora, pagina visitata, browser e la pagina da cui arrivi. Servono al funzionamento sicuro e a contare le visite, e vengono cancellati dopo circa due settimane. Del conteggio restano solo totali, per esempio le visite per giorno e Paese, dai quali non è possibile riconoscerti.",
       },
       {
         kind: "p",
